@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Sanación de Familias - Quiz Interactivo Avanzado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Cinzel for elegant headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for symbols/icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        botella: {
+                            50: '#f0f6f3',
+                            100: '#dae9e1',
+                            500: '#1e523b',
+                            600: '#14412e',
+                            700: '#0d3222',
+                            800: '#072418',
+                            900: '#03170e',
+                        },
+                        oro: {
+                            100: '#fdf7e2',
+                            400: '#e5c158',
+                            500: '#d4af37',
+                            600: '#b89428',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #03170e; /* Verde Botella Extremo */
+            background-image: radial-gradient(circle at 50% 50%, #072418 0%, #03170e 100%);
+            font-family: 'Inter', sans-serif;
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+        .emerald-glow {
+            box-shadow: 0 0 20px rgba(30, 82, 59, 0.6);
+        }
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #03170e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e523b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+        /* Page Transitions */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Branch glow effect on progress */
+        .branch-active {
+            stroke: #d4af37 !important;
+            filter: drop-shadow(0px 0px 4px rgba(212, 175, 55, 0.8));
+            transition: all 1s ease-in-out;
+        }
+        .leaf-active {
+            fill: #4ade80 !important;
+            filter: drop-shadow(0px 0px 5px rgba(74, 222, 128, 0.9));
+            transform: scale(1.2);
+            transform-origin: center;
+            transition: all 0.8s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col justify-between overflow-x-hidden antialiased">
+
+    <!-- Header -->
+    <header class="border-b border-botella-600/50 bg-botella-900/80 backdrop-blur-md sticky top-0 z-50 py-3 px-6">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-oro-400 to-botella-500 flex items-center justify-center border border-oro-500/40">
+                    <i class="fa-solid fa-tree text-botella-900 font-bold text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-md md:text-lg tracking-wider text-oro-400">SANACIÓN DE FAMILIAS</h1>
+                    <p class="text-xs text-gray-400 italic font-light hidden md:block">P. Yozefu Ssemakula — Quiz Teológico Avanzado</p>
+                </div>
+            </div>
+            
+            <!-- Dynamic stats display in Header (hidden on start page) -->
+            <div id="header-stats" class="hidden flex items-center gap-4 md:gap-6">
+                <!-- Vidas -->
+                <div class="flex items-center gap-1 bg-botella-800/80 px-3 py-1.5 rounded-full border border-botella-600/60">
+                    <span class="text-xs text-gray-400 font-medium mr-1">Vidas:</span>
+                    <span id="hearts-container" class="flex gap-0.5">
+                        <i class="fa-solid fa-heart text-red-500 text-sm"></i>
+                        <i class="fa-solid fa-heart text-red-500 text-sm"></i>
+                        <i class="fa-solid fa-heart text-red-500 text-sm"></i>
+                    </span>
+                </div>
+                <!-- Puntos -->
+                <div class="flex items-center gap-2 bg-botella-800/80 px-3 py-1.5 rounded-full border border-botella-600/60">
+                    <i class="fa-solid fa-crown text-oro-400 text-sm"></i>
+                    <span class="text-xs text-gray-400 font-medium">Puntos:</span>
+                    <span id="score-display" class="text-oro-400 font-bold text-sm">0</span>
+                </div>
+                <!-- Racha (Combo) -->
+                <div id="streak-badge" class="hidden flex items-center gap-1 bg-orange-950/40 border border-orange-500/30 px-2 py-1 rounded-md">
+                    <i class="fa-solid fa-fire text-orange-500 text-xs animate-bounce"></i>
+                    <span class="text-orange-400 text-[10px] font-bold" id="streak-text">x1</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center py-6 px-4 max-w-6xl mx-auto w-full">
+        
+        <!-- ================= START SCREEN ================= -->
+        <section id="start-screen" class="w-full max-w-2xl bg-botella-800/40 border border-botella-600/50 rounded-2xl p-6 md:p-10 shadow-2xl backdrop-blur-sm fade-in">
+            <div class="text-center mb-8">
+                <span class="text-xs uppercase tracking-widest text-oro-500 font-semibold border-b border-oro-500/30 pb-2">Evaluación Espiritual & Teológica</span>
+                <h2 class="text-2xl md:text-4xl font-serif font-bold text-white mt-4 mb-3 text-glow">La Sanación de Familias</h2>
+                <p class="text-sm md:text-base text-gray-300 max-w-lg mx-auto leading-relaxed">
+                    Pon a prueba tu discernimiento y comprensión teológica de las enseñanzas del 
+                    <span class="text-oro-400 font-medium">P. Yozefu Ssemakula</span>. 
+                    Aprende a identificar las ataduras intergeneracionales, la raíz espiritual del sufrimiento y los caminos ordenados de sanación divina.
+                </p>
+            </div>
+
+            <!-- Gamification overview cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-botella-900/60 p-4 rounded-xl border border-botella-700/60 text-center">
+                    <i class="fa-solid fa-skull-crossbones text-red-400 text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">Alta Dificultad</h4>
+                    <p class="text-[11px] text-gray-400 mt-1">Preguntas con base teológica exacta y citas textuales.</p>
+                </div>
+                <div class="bg-botella-900/60 p-4 rounded-xl border border-botella-700/60 text-center">
+                    <i class="fa-solid fa-heart text-pink-400 text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">Vidas Limitadas</h4>
+                    <p class="text-[11px] text-gray-400 mt-1">Inicias con 3 corazones. Un error drena tu vida espiritual en el quiz.</p>
+                </div>
+                <div class="bg-botella-900/60 p-4 rounded-xl border border-botella-700/60 text-center">
+                    <i class="fa-solid fa-seedling text-emerald-400 text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">Árbol de Sanación</h4>
+                    <p class="text-[11px] text-gray-400 mt-1">Cada acierto sana una rama de tu genealogía interactiva en pantalla.</p>
+                </div>
+            </div>
+
+            <!-- Registration & Actions -->
+            <div class="space-y-4 max-w-md mx-auto">
+                <div>
+                    <label for="player-name" class="block text-xs font-bold text-oro-400 uppercase mb-2 tracking-wide text-left">Tu nombre o Familia de Oración:</label>
+                    <input type="text" id="player-name" placeholder="Ej. Familia González Méndez" 
+                        class="w-full bg-botella-900/90 border border-botella-600 focus:border-oro-400 focus:ring-1 focus:ring-oro-400 rounded-lg py-3 px-4 text-white outline-none transition-all placeholder:text-gray-500 font-sans text-sm">
+                </div>
+                
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-oro-600 to-oro-400 hover:from-oro-500 hover:to-oro-600 text-botella-900 font-serif font-bold py-4 rounded-lg shadow-lg hover:shadow-oro-500/20 transform hover:-translate-y-0.5 active:translate-y-0 transition-all uppercase tracking-wider mt-4">
+                    Comenzar el Discernimiento <i class="fa-solid fa-circle-play ml-2"></i>
+                </button>
+            </div>
+            
+            <div class="text-center mt-6">
+                <p class="text-[10px] text-gray-500">Abarca: Introducción, Capítulos 5, 6, 7 y 8. Basado estrictamente en la revelación bíblica y magisterial.</p>
+            </div>
+        </section>
+
+
+        <!-- ================= MAIN GAME SCREEN ================= -->
+        <section id="quiz-screen" class="hidden w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch fade-in">
+            
+            <!-- Left Side: Quiz & Question Interface (8 cols) -->
+            <div class="lg:col-span-8 flex flex-col justify-between bg-botella-800/40 border border-botella-600/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden backdrop-blur-sm">
+                
+                <!-- Particle Canvas Overlay for Success Animations -->
+                <canvas id="particles-canvas" class="absolute inset-0 pointer-events-none z-10"></canvas>
+
+                <!-- Top bar: Indicator of Progress -->
+                <div>
+                    <div class="flex justify-between items-center text-xs text-gray-400 mb-2 font-mono">
+                        <span>Pregunta <span id="current-question-num" class="text-oro-400 font-bold">1</span> de 10</span>
+                        <span id="difficulty-badge" class="bg-red-950/50 text-red-400 px-2 py-0.5 rounded-full border border-red-500/20 text-[10px] uppercase font-semibold">Dificultad Alta</span>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-botella-900/80 rounded-full h-2 mb-6 border border-botella-700/50">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-oro-500 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="mb-6">
+                        <p id="chapter-indicator" class="text-xs uppercase tracking-widest text-oro-400/80 font-bold mb-1"></p>
+                        <h3 id="question-text" class="text-base md:text-xl font-serif font-semibold text-white leading-relaxed"></h3>
+                    </div>
+                </div>
+
+                <!-- Answer Options Container -->
+                <div id="options-container" class="space-y-3.5 my-4 z-20">
+                    <!-- Javascript will populate option buttons here -->
+                </div>
+
+                <!-- Feedback Panel (Hidden initially, slides in on selection) -->
+                <div id="feedback-panel" class="hidden mt-4 p-4 rounded-xl border bg-botella-900/95 transition-all duration-300 z-20">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div id="feedback-icon-container" class="w-7 h-7 rounded-full flex items-center justify-center">
+                            <!-- JS Inject icon -->
+                        </div>
+                        <h4 id="feedback-title" class="font-serif font-bold text-sm"></h4>
+                    </div>
+                    <p id="feedback-explanation" class="text-xs text-gray-300 leading-relaxed mb-3"></p>
+                    <div class="border-t border-botella-700/40 pt-2 flex justify-between items-center text-[11px] text-gray-400 italic">
+                        <span id="feedback-citation"></span>
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-oro-500 hover:bg-oro-600 text-botella-900 px-4 py-1.5 rounded-lg font-bold font-sans not-italic uppercase tracking-wider transition-all shadow-md active:translate-y-0.5 hover:-translate-y-0.5">
+                            Siguiente <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subtle Help Message at Bottom -->
+                <div id="quiz-footer-help" class="text-[10px] text-gray-500 text-center mt-4">
+                    <span>* Basado en la doctrina bíblica y el ministerio de liberación intergeneracional de la Iglesia Católica.</span>
+                </div>
+            </div>
+
+            <!-- Right Side: Gamified Healing Ancestral Tree (4 cols) -->
+            <div class="lg:col-span-4 bg-botella-800/60 border border-botella-600/50 rounded-2xl p-5 shadow-2xl flex flex-col justify-between items-center text-center backdrop-blur-sm min-h-[400px]">
+                <div class="w-full">
+                    <h4 class="font-serif font-bold text-oro-400 text-sm tracking-wide">Árbol de Sanación Familiar</h4>
+                    <p class="text-[10px] text-gray-400 mt-1">Sana tus 10 generaciones representadas en las ramas del árbol</p>
+                </div>
+
+                <!-- Ancestral Tree Interactive SVG -->
+                <div class="w-full max-w-[240px] md:max-w-[280px] my-4 flex justify-center">
+                    <svg viewBox="0 0 200 220" class="w-full h-auto" id="healing-tree-svg">
+                        <!-- Root structure (Unchanging base) -->
+                        <path d="M100 210 C95 180, 105 180, 100 160" stroke="#4d3215" stroke-width="8" stroke-linecap="round" fill="none"/>
+                        <path d="M100 210 C105 215, 120 215, 130 218" stroke="#4d3215" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <path d="M100 210 C95 215, 80 215, 70 218" stroke="#4d3215" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        
+                        <!-- Trunk & Generations branches -->
+                        <!-- Gen 1 (Base Trunk) -->
+                        <path id="branch-1" d="M100 160 C98 140, 102 140, 100 120" stroke="#332211" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        
+                        <!-- Gen 2 & 3 (Lower Branches) -->
+                        <path id="branch-2" d="M100 140 C85 130, 75 125, 60 120" stroke="#332211" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                        <path id="branch-3" d="M100 140 C115 130, 125 125, 140 120" stroke="#332211" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                        
+                        <!-- Gen 4 & 5 (Middle Branches Left) -->
+                        <path id="branch-4" d="M75 128 C65 110, 50 100, 40 95" stroke="#332211" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <path id="branch-5" d="M60 120 C50 115, 40 120, 30 115" stroke="#332211" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        
+                        <!-- Gen 6 & 7 (Middle Branches Right) -->
+                        <path id="branch-6" d="M125 128 C135 110, 150 100, 160 95" stroke="#332211" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <path id="branch-7" d="M140 120 C150 115, 160 120, 170 115" stroke="#332211" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        
+                        <!-- Gen 8, 9 & 10 (Upper Canopy Branches) -->
+                        <path id="branch-8" d="M100 120 C95 100, 90 90, 80 75" stroke="#332211" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <path id="branch-9" d="M100 120 C105 100, 110 90, 120 75" stroke="#332211" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <path id="branch-10" d="M100 120 C100 95, 100 80, 100 65" stroke="#332211" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+                        <!-- Leaves representing healing (turn green/glow as questions are solved) -->
+                        <circle id="leaf-1" cx="100" cy="118" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-2" cx="58" cy="118" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-3" cx="142" cy="118" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-4" cx="38" cy="93" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-5" cx="28" cy="113" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-6" cx="162" cy="93" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-7" cx="172" cy="113" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-8" cx="78" cy="73" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-9" cx="122" cy="73" r="4" fill="#555" class="transition-all duration-500"/>
+                        <circle id="leaf-10" cx="100" cy="62" r="5" fill="#555" class="transition-all duration-500"/>
+                        
+                        <!-- Mini Cross in the center symbolizing Christ at the root of the restoration -->
+                        <g id="cross-logo" class="opacity-30 transition-all duration-1000">
+                            <rect x="98" y="145" width="4" height="15" fill="#d4af37" rx="1"/>
+                            <rect x="93" y="149" width="14" height="4" fill="#d4af37" rx="1"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Tree Lore & State feedback -->
+                <div class="bg-botella-900/50 rounded-xl p-3 border border-botella-700/50 w-full">
+                    <span class="text-[10px] uppercase font-bold text-oro-400 tracking-wider">Estado de Libertad</span>
+                    <p id="tree-status" class="text-xs text-gray-300 mt-1 font-sans">
+                        El linaje familiar está atado en la oscuridad. Responde con sabiduría bíblica y espiritual para iluminar sus ramas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= RESULTS SCREEN ================= -->
+        <section id="result-screen" class="hidden w-full max-w-3xl bg-botella-800/40 border border-botella-600/50 rounded-2xl p-6 md:p-10 shadow-2xl backdrop-blur-sm fade-in text-center">
+            
+            <div id="result-victory-header" class="hidden">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-oro-400 to-emerald-500 flex items-center justify-center border-2 border-oro-500 mx-auto mb-6 shadow-xl gold-glow animate-pulse">
+                    <i class="fa-solid fa-tree-deciduous text-botella-900 text-3xl"></i>
+                </div>
+                <span class="text-xs uppercase tracking-widest text-oro-500 font-bold">¡Liberación & Restauración!</span>
+                <h2 class="text-3xl md:text-5xl font-serif font-black text-white mt-2 mb-4 text-glow">Linaje Reconciliado</h2>
+            </div>
+            
+            <div id="result-defeat-header" class="hidden">
+                <div class="w-20 h-20 rounded-full bg-red-950 flex items-center justify-center border-2 border-red-500/40 mx-auto mb-6 shadow-xl">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 text-3xl"></i>
+                </div>
+                <span class="text-xs uppercase tracking-widest text-red-400 font-bold">Vidas Agotadas</span>
+                <h2 class="text-3xl md:text-4xl font-serif font-black text-white mt-2 mb-4">Requiere Mayor Discernimiento</h2>
+            </div>
+
+            <!-- Stats Highlight Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto my-6">
+                <div class="bg-botella-900/80 p-4 rounded-xl border border-botella-700/50">
+                    <span class="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Aciertos</span>
+                    <span id="result-correct" class="text-2xl font-serif font-bold text-oro-400">0 / 10</span>
+                </div>
+                <div class="bg-botella-900/80 p-4 rounded-xl border border-botella-700/50">
+                    <span class="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Puntuación</span>
+                    <span id="result-points" class="text-2xl font-serif font-bold text-oro-400">0</span>
+                </div>
+                <div class="bg-botella-900/80 p-4 rounded-xl border border-botella-700/50">
+                    <span class="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Racha Máxima</span>
+                    <span id="result-streak" class="text-2xl font-serif font-bold text-orange-400">0</span>
+                </div>
+                <div class="bg-botella-900/80 p-4 rounded-xl border border-botella-700/50">
+                    <span class="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Generaciones Sanas</span>
+                    <span id="result-generations" class="text-2xl font-serif font-bold text-emerald-400">0 %</span>
+                </div>
+            </div>
+
+            <!-- Pastoral Diagnosis Text -->
+            <div class="bg-botella-900/60 rounded-xl p-6 border border-botella-700/60 max-w-2xl mx-auto mb-8 text-left">
+                <h4 class="font-serif font-bold text-white mb-2 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-oro-400"></i> Diagnóstico Espiritual del Linaje:
+                </h4>
+                <p id="result-diagnosis" class="text-xs md:text-sm text-gray-300 leading-relaxed"></p>
+            </div>
+
+            <!-- Actions buttons -->
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-lg mx-auto">
+                <button onclick="restartQuiz()" class="w-full sm:w-auto bg-gradient-to-r from-botella-700 to-botella-500 hover:from-botella-600 hover:to-botella-400 text-white font-sans font-bold px-6 py-3 rounded-lg shadow-md hover:-translate-y-0.5 transition-all text-sm uppercase tracking-wider">
+                    <i class="fa-solid fa-rotate-left mr-2"></i> Intentar de Nuevo
+                </button>
+                <button onclick="printCertificate()" class="w-full sm:w-auto bg-gradient-to-r from-oro-600 to-oro-400 hover:from-oro-500 hover:to-oro-600 text-botella-900 font-sans font-bold px-6 py-3 rounded-lg shadow-md hover:-translate-y-0.5 transition-all text-sm uppercase tracking-wider">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> Imprimir Reporte
+                </button>
+            </div>
+            
+            <p class="text-[10px] text-gray-500 mt-6">"El que no carga su cruz y me sigue, no puede ser mi discípulo" — Lucas 14:27</p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-botella-700/30 bg-botella-950/80 py-4 text-center text-xs text-gray-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>&copy; 2026 Ministerio de Sanación Familiar. Inspirado en la teología y textos del P. Yozefu Ssemakula.</p>
+            <p class="mt-1 text-[10px] text-gray-600">Este quiz es un recurso interactivo y pedagógico sin fines comerciales.</p>
+        </div>
+    </footer>
+
+    <!-- JS Code and logic -->
+    <script>
+        // Web Audio Synth for interactive feedbacks (No external audio file dependencies)
+        let audioCtx;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            
+            // Resume context if suspended (browser security)
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                // Soft elegant tick on hover
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(850, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.012, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            }
+            else if (type === 'click') {
+                // Crisp click confirmation
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } 
+            else if (type === 'correct') {
+                // Heavenly ascending chord arpeggio
+                const now = audioCtx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 987.77, 1046.50]; // C5, E5, G5, B5, C6 (Major 7th/9th feel)
+                notes.forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sine';
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(freq, now + idx * 0.05);
+                    g.gain.setValueAtTime(0.06, now + idx * 0.05);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.4);
+                    o.start(now + idx * 0.05);
+                    o.stop(now + idx * 0.05 + 0.4);
+                });
+            } 
+            else if (type === 'incorrect') {
+                // Deep heavy discordant buzz indicating standard spiritual battle/mistake
+                const now = audioCtx.currentTime;
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.45);
+                gainNode.gain.setValueAtTime(0.07, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc.start();
+                osc.stop(now + 0.45);
+
+                // Dissonant tone to enhance the sense of "mistake"
+                const oscDissonant = audioCtx.createOscillator();
+                const gainDissonant = audioCtx.createGain();
+                oscDissonant.type = 'triangle';
+                oscDissonant.connect(gainDissonant);
+                gainDissonant.connect(audioCtx.destination);
+                oscDissonant.frequency.setValueAtTime(165, now);
+                oscDissonant.frequency.linearRampToValueAtTime(82, now + 0.45);
+                gainDissonant.gain.setValueAtTime(0.05, now);
+                gainDissonant.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                oscDissonant.start();
+                oscDissonant.stop(now + 0.45);
+            }
+            else if (type === 'victory') {
+                // Majestic triumphant final chime
+                const now = audioCtx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+                notes.forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'triangle';
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                    g.gain.setValueAtTime(0.05, now + idx * 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.8);
+                    o.start(now + idx * 0.09);
+                    o.stop(now + idx * 0.09 + 0.8);
+                });
+            }
+        }
+
+        // Quiz questions restructured for randomized/balanced key options
+        const QUESTIONS = [
+            {
+                id: 1,
+                chapter: "Introducción",
+                text: "¿Cuál es el criterio fundamental para discernir si un problema persistente NO proviene del Señor?",
+                options: [
+                    "Si la naturaleza de la carga es pesada y destructiva, contradiciendo el \"yugo suave\" de Mateo 11:30.",
+                    "Si el problema ha durado más de una generación sin resolverse.",
+                    "Si el individuo no siente paz emocional después de la oración sacramental."
+                ],
+                correctIndex: 0, // Correct: A
+                explanation: "El autor afirma que la \"sencilla razón\" por la cual problemas como enfermedades constantes o desgracias familiares no vienen de Dios es que Él ha definido Su carga como suave y liviana. Si el sufrimiento \"roba, mata y destruye\", por definición pertenece al \"ladrón\" (Satanás) según Juan 10:10.",
+                citation: "Introducción / Cap. 5"
+            },
+            {
+                id: 2,
+                chapter: "Capítulo 5: El Primer Punto de Acceso",
+                text: "¿Por qué la falta de perdón se considera una medida de supervivencia para la víctima?",
+                options: [
+                    "Porque obliga al ofensor a reconocer su pecado ante la justicia divina.",
+                    "Porque actúa como un \"parachoques\" espiritual que bloquea el flujo de la gracia y la sanación hacia la propia víctima.",
+                    "Porque es el único pecado que el sacramento de la confesión no puede absolver automáticamente."
+                ],
+                correctIndex: 1, // Correct: B
+                explanation: "La falta de perdón se compara con un aislamiento sobre el corazón que filtra hacia afuera las bendiciones de Dios. Al mantenerla, la víctima se priva del único medio (la gracia) que necesita para sanar su propia herida, pagando así un \"doble precio\".",
+                citation: "Capítulo 5"
+            },
+            {
+                id: 3,
+                chapter: "Capítulo 5: El Trauma de la Niñez",
+                text: "¿Cuál es la mentira de \"Tercer Nivel\" que más daña la relación con el Creador?",
+                options: [
+                    "Creer que uno no vale nada o que es un error de la naturaleza.",
+                    "Creer que el abusador es una criatura puramente malvada sin ataduras propias.",
+                    "Creer que Dios, siendo amoroso y todopoderoso, no estuvo presente o fue indiferente durante el evento traumático."
+                ],
+                correctIndex: 2, // Correct: C
+                explanation: "El adulto que fue herido de niño a menudo sostiene en su espíritu la mentira de que Dios no lo defendió cuando era indefenso. Esta distorsión de la identidad de Dios permite que el \"padre de la mentira\" tome derechos legales sobre áreas específicas de la vida de la persona.",
+                citation: "Capítulo 5"
+            },
+            {
+                id: 4,
+                chapter: "Capítulo 6: Relaciones no Saludables",
+                text: "¿Por qué el pecado de las relaciones sexuales ilícitas se distingue del resto de las \"relaciones no-saludables\"?",
+                options: [
+                    "Porque crea una unión espiritual inmediata y desordenada (\"el pecado de los pecados\") que permite el flujo directo de equipaje negativo entre los cuerpos.",
+                    "Porque requiere la intervención de un obispo para ser liberado.",
+                    "Porque es la única relación que no puede ser redimida mediante la Cruz de Cristo."
+                ],
+                correctIndex: 0, // Correct: A
+                explanation: "A diferencia de otras amistades negativas que toman tiempo en degradarse, el sexo ilícito —por cometerse contra el propio cuerpo— establece una atadura negativa inmediata y profunda. Funciona como un \"choque eléctrico\" espiritual que mueve equipaje negativo rápidamente entre las personas involucradas.",
+                citation: "Capítulo 6"
+            },
+            {
+                id: 5,
+                chapter: "Capítulo 7: Prácticas de Ocultismo y Alternativas",
+                text: "¿Cuál es el argumento teológico del autor para rechazar la práctica del yoga únicamente como ejercicio físico?",
+                options: [
+                    "Que los ejercicios físicos no tienen suficiente impacto en la salud cardiovascular.",
+                    "Que la Iglesia ha prohibido explícitamente cualquier forma de estiramiento muscular de origen oriental.",
+                    "Que el yoga es un \"paquete indivisible\" donde los movimientos fueron creados específicamente para la adoración y comunión con deidades ajenas."
+                ],
+                correctIndex: 2, // Correct: C
+                explanation: "El autor sostiene que la división entre \"ejercicio\" y \"espiritualidad\" en el yoga es puramente intelectual y no tiene fundamento en la vida real, ya que somos seres físico-espirituales. Realizar los rituales (posturas) constituye un consentimiento, aunque sea inconsciente, a la fuente espiritual que los diseñó.",
+                citation: "Capítulo 7"
+            },
+            {
+                id: 6,
+                chapter: "Capítulo 7: Los Sacramentales",
+                text: "¿Cómo define el autor la función de los sacramentales (Agua, Sal, Aceite) frente a la acusación de superstición?",
+                options: [
+                    "Como signos concretos que responden a nuestra naturaleza corporal para conducirnos a la vida invisible de Dios.",
+                    "Como objetos con poderes mágicos intrínsecos que obligan a Dios a actuar.",
+                    "Como herramientas decorativas para recordar la historia de la Iglesia."
+                ],
+                correctIndex: 0, // Correct: A
+                explanation: "Debido a nuestra naturaleza físico-espiritual, necesitamos señales visibles para captar realidades invisibles. Los sacramentales no son superstición, sino un reconocimiento de que Dios nos comunica Su vida a través de medios que nuestros sentidos pueden percibir.",
+                citation: "Capítulo 7"
+            },
+            {
+                id: 7,
+                chapter: "Capítulo 8: El Ataque Familiar",
+                text: "Utilizando la analogía de la \"hormiga dentro de un cuarto\", ¿cómo oculta Satanás un ataque a gran escala contra una familia?",
+                options: [
+                    "Haciendo que el problema sea tan pequeño que nadie le preste atención.",
+                    "Haciendo que el ataque sea tan inmenso y generalizado que los miembros lo perciban como algo \"normal\" o parte del ambiente.",
+                    "Manifestándose físicamente solo ante los miembros más jóvenes de la familia."
+                ],
+                correctIndex: 1, // Correct: B
+                explanation: "Así como una hormiga no percibe el techo de un salón porque es demasiado grande, el individuo no percibe la atadura familiar porque es lo que siempre vio y conoció. El enemigo se esconde tras la apariencia de \"normalidad\" o bajo explicaciones lógicas de circunstancias humanas.",
+                citation: "Capítulo 8"
+            },
+            {
+                id: 8,
+                chapter: "Capítulo 8: Ataduras Familiares",
+                text: "¿Cuál es la \"Regla de Oro\" que propone el autor para identificar si un problema tiene su raíz en una atadura familiar?",
+                options: [
+                    "Si el problema persiste después de tres días de ayuno.",
+                    "Si el párroco local confirma la sospecha mediante un discernimiento oficial.",
+                    "Si un problema específico ocurre dos veces dentro del sistema familiar (ya sea horizontal o verticalmente)."
+                ],
+                correctIndex: 2, // Correct: C
+                explanation: "El autor establece que si un problema se presenta dos veces en una familia, debe considerarse una atadura familiar. Recomienda observar no solo a los hermanos (horizontal), sino también a los abuelos y tíos (vertical) para detectar el patrón.",
+                citation: "Capítulo 8"
+            },
+            {
+                id: 9,
+                chapter: "Capítulo 8: Oración por Ancestros",
+                text: "¿Por qué es vital orar por los ancestros y los niños no nacidos en el proceso de sanación?",
+                options: [
+                    "Porque es un requisito legal para que la herencia física de la familia sea bendecida por el Estado.",
+                    "Porque los difuntos no reconciliados pueden estar \"sujetando\" espiritualmente a los vivos debido a las consecuencias temporales de pecados no resueltos.",
+                    "Porque las almas en el Purgatorio no pueden recibir la Eucaristía sin el permiso de sus descendientes."
+                ],
+                correctIndex: 1, // Correct: B
+                explanation: "Basado en la experiencia del Dr. McAll, el libro explica que los miembros vivos pueden verse obstaculizados por los efectos de los familiares muertos. Al orar específicamente por ellos (especialmente por los no bautizados o abortados), se cancelan los acuerdos que retenían a ambos en un estado de desorden espiritual.",
+                citation: "Capítulo 8"
+            },
+            {
+                id: 10,
+                chapter: "Capítulo 8: Responsabilidad Individual",
+                text: "¿Cuál es la distinción teológica clave que hace el Capítulo 8 respecto a la responsabilidad individual frente a una atadura familiar?",
+                options: [
+                    "Que la atadura crea una fuerte inclinación o \"terreno descuidado\", pero nunca obliga a la persona a pecar contra su voluntad.",
+                    "Que la atadura anula completamente el libre albedrío, por lo que la persona no es culpable de sus pecados.",
+                    "Que solo el antepasado original tiene la culpa, y los descendientes son 100% víctimas sin responsabilidad alguna."
+                ],
+                correctIndex: 0, // Correct: A
+                explanation: "Aunque la atadura familiar empuja con fuerza, el ser humano no puede ser obligado a ser malo. La atadura hace que el camino hacia el bien sea \"cuesta arriba\", pero la libertad individual permanece; la sanación familiar busca restablecer el \"campo de juego a nivel del terreno\".",
+                citation: "Capítulo 8"
+            }
+        ];
+
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 4 + 2;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * -6 - 2;
+                this.color = Math.random() > 0.4 ? '#d4af37' : '#4ade80'; // gold or light green
+                this.gravity = 0.15;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+            }
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function triggerSuccessParticles() {
+            resizeCanvas();
+            const startX = canvas.width / 2;
+            const startY = canvas.height * 0.7;
+            for (let i = 0; i < 45; i++) {
+                particles.push(new Particle(startX, startY));
+            }
+            animateParticles();
+        }
+
+        let animationFrameId;
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => p.alpha > 0);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateParticles);
+            } else {
+                cancelAnimationFrame(animationFrameId);
+            }
+        }
+
+        // Application State
+        let gameState = {
+            playerName: '',
+            currentQuestionIdx: 0,
+            lives: 3,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            answeredCorrectly: 0,
+            correctQuestionsList: [] 
+        };
+
+        // UI Management
+        function updateStatsUI() {
+            // Update Lives in UI (Hearts)
+            const heartsContainer = document.getElementById('hearts-container');
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                if (i < gameState.lives) {
+                    heartsContainer.innerHTML += `<i class="fa-solid fa-heart text-red-500 text-sm animate-pulse"></i>`;
+                } else {
+                    heartsContainer.innerHTML += `<i class="fa-regular fa-heart text-gray-600 text-sm"></i>`;
+                }
+            }
+
+            // Score UI
+            document.getElementById('score-display').innerText = gameState.score;
+
+            // Combo Streak Badge UI
+            const streakBadge = document.getElementById('streak-badge');
+            const streakText = document.getElementById('streak-text');
+            if (gameState.streak > 1) {
+                streakBadge.classList.remove('hidden');
+                streakText.innerText = `x${gameState.streak} Combo!`;
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+        }
+
+        // Start Quiz
+        function startQuiz() {
+            playSound('click');
+            const nameInput = document.getElementById('player-name').value.trim();
+            gameState.playerName = nameInput || 'Fiel Peregrino';
+
+            // Switch Screen
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('header-stats').classList.remove('hidden');
+
+            // Set up Interactive Tree elements to dark/base state
+            resetAncestralTreeVisuals();
+
+            gameState.currentQuestionIdx = 0;
+            gameState.lives = 3;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.answeredCorrectly = 0;
+            gameState.correctQuestionsList = [];
+
+            updateStatsUI();
+            loadQuestion();
+        }
+
+        // Visual Reset of Ancestral Tree SVG
+        function resetAncestralTreeVisuals() {
+            for (let i = 1; i <= 10; i++) {
+                const branch = document.getElementById(`branch-${i}`);
+                const leaf = document.getElementById(`leaf-${i}`);
+                if (branch) branch.setAttribute('stroke', '#332211'); // wood dark brown
+                if (leaf) {
+                    leaf.setAttribute('fill', '#4b5563'); // gray leaf
+                    leaf.classList.remove('leaf-active');
+                }
+            }
+            document.getElementById('cross-logo').style.opacity = '0.3';
+            document.getElementById('tree-status').innerHTML = "El linaje familiar está atado en la oscuridad. Responde con sabiduría bíblica y espiritual para iluminar sus ramas.";
+        }
+
+        // Render current question
+        function loadQuestion() {
+            const currentQ = QUESTIONS[gameState.currentQuestionIdx];
+            
+            // UI elements updating
+            document.getElementById('current-question-num').innerText = gameState.currentQuestionIdx + 1;
+            document.getElementById('chapter-indicator').innerText = currentQ.chapter;
+            document.getElementById('question-text').innerText = currentQ.text;
+            
+            // Progress bar length
+            const progressPercent = ((gameState.currentQuestionIdx + 1) / QUESTIONS.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Clear feedback
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.classList.add('hidden');
+
+            // Render options buttons
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQ.options.forEach((optionText, idx) => {
+                const letter = String.fromCharCode(65 + idx); // A, B, C
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left bg-botella-900/70 border border-botella-600/65 hover:border-oro-400 hover:bg-botella-800/80 text-white rounded-xl py-4 px-5 text-sm transition-all duration-200 flex items-start gap-3 transform hover:-translate-y-0.5 active:translate-y-0";
+                btn.onclick = () => selectOption(idx, btn);
+                btn.onmouseenter = () => playSound('hover');
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-botella-700/80 border border-botella-500 text-oro-400 flex items-center justify-center font-serif font-bold text-xs shrink-0">${letter}</span>
+                    <span class="leading-relaxed">${optionText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Logic when option selected
+        function selectOption(selectedIndex, btnElement) {
+            const currentQ = QUESTIONS[gameState.currentQuestionIdx];
+            const isCorrect = (selectedIndex === currentQ.correctIndex);
+
+            // Disable all options buttons to prevent multiple clicks
+            const allOptionButtons = document.querySelectorAll('.option-btn');
+            allOptionButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            });
+
+            // Highlight chosen/correct/incorrect buttons
+            btnElement.style.opacity = '1';
+            
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const feedbackIcon = document.getElementById('feedback-icon-container');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+            const feedbackCitation = document.getElementById('feedback-citation');
+
+            if (isCorrect) {
+                // Play correct synthesized chime sound
+                playSound('correct');
+                triggerSuccessParticles();
+
+                // Style active button
+                btnElement.classList.remove('border-botella-600/65');
+                btnElement.classList.add('border-emerald-500', 'bg-emerald-950/40');
+                btnElement.querySelector('span').classList.add('bg-emerald-500', 'text-white', 'border-emerald-400');
+
+                // Gamification update
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) {
+                    gameState.maxStreak = gameState.streak;
+                }
+                gameState.answeredCorrectly++;
+                gameState.correctQuestionsList.push(gameState.currentQuestionIdx);
+
+                // Score calculations with Combo Multiplier
+                const pointsEarned = 100 * gameState.streak;
+                gameState.score += pointsEarned;
+
+                // Update visual tree branch & leaf of this index
+                healBranch(gameState.currentQuestionIdx);
+
+                // Feedback UI Correct
+                feedbackIcon.className = "w-8 h-8 rounded-full bg-emerald-500 text-botella-900 flex items-center justify-center text-sm font-bold shrink-0";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                feedbackTitle.className = "font-serif font-bold text-emerald-400 text-sm";
+                feedbackTitle.innerText = `¡Correcto! +${pointsEarned} Pts (Combo x${gameState.streak})`;
+                feedbackPanel.className = "mt-4 p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 transition-all duration-300 z-20";
+
+            } else {
+                // Play incorrect/dissonant synthesis sound
+                playSound('incorrect');
+                
+                // Style clicked button as wrong
+                btnElement.classList.remove('border-botella-600/65');
+                btnElement.classList.add('border-red-500', 'bg-red-950/30');
+                btnElement.querySelector('span').classList.add('bg-red-500', 'text-white', 'border-red-400');
+
+                // Find and highlight correct answer softly
+                allOptionButtons.forEach((btn, idx) => {
+                    if (idx === currentQ.correctIndex) {
+                        btn.style.opacity = '0.9';
+                        btn.classList.add('border-emerald-500/60', 'bg-emerald-950/10');
+                    }
+                });
+
+                // Gamification update
+                gameState.streak = 0;
+                gameState.lives--;
+
+                // Feedback UI Incorrect
+                feedbackIcon.className = "w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center text-sm font-bold shrink-0 animate-bounce";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                feedbackTitle.className = "font-serif font-bold text-red-400 text-sm";
+                feedbackTitle.innerText = "Respuesta Incorrecta (Pérdida de Vida)";
+                feedbackPanel.className = "mt-4 p-4 rounded-xl border border-red-500/40 bg-red-950/30 transition-all duration-300 z-20";
+            }
+
+            // Fill explanation data
+            feedbackExp.innerText = currentQ.explanation;
+            feedbackCitation.innerText = `Referencia del libro: ${currentQ.citation}`;
+            feedbackPanel.classList.remove('hidden');
+
+            updateStatsUI();
+
+            // Check if game over (out of lives)
+            if (gameState.lives <= 0) {
+                // Change Next button to Finish Game
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.innerHTML = `Finalizar <i class="fa-solid fa-skull"></i>`;
+                nextBtn.onclick = () => finishGame(false);
+            }
+        }
+
+        // Active a family tree branch visual restoring light
+        function healBranch(index) {
+            const num = index + 1; // 1-indexed elements
+            const branch = document.getElementById(`branch-${num}`);
+            const leaf = document.getElementById(`leaf-${num}`);
+            
+            if (branch) {
+                branch.classList.add('branch-active');
+            }
+            if (leaf) {
+                leaf.classList.add('leaf-active');
+            }
+
+            // Custom logs for dynamic ancestral restoration feedback
+            const treeStatus = document.getElementById('tree-status');
+            const generationNames = [
+                "1ª Generación (Tus padres e hijos): La carga pesada se desmonta.",
+                "2ª Generación (Abuelos): El parachoques de la falta de perdón se disuelve.",
+                "3ª Generación (Bisabuelos): La mentira sobre el Creador se disipa en la Verdad.",
+                "4ª Generación: Ataduras de uniones desordenadas se cortan.",
+                "5ª Generación: Se rompe todo consentimiento tácito con falsos credos.",
+                "6ª Generación: Los sacramentales reclaman la soberanía física y espiritual.",
+                "7ª Generación: Se detecta y anula el camuflaje generalizado del adversario.",
+                "8ª Generación: Se desarticula la recurrencia dual del problema genético.",
+                "9ª Generación: La comunión de los santos abraza a los ancestros olvidados.",
+                "10ª Generación (Ancestros lejanos): Todo terreno descuidado ha sido restaurado en Cristo."
+            ];
+
+            treeStatus.innerHTML = `<span class="text-oro-400 font-bold">¡Sanada!</span> ${generationNames[index]}`;
+
+            // If 10 questions correct, cross lights up completely in center
+            if (gameState.answeredCorrectly === 10) {
+                document.getElementById('cross-logo').style.opacity = '1';
+                document.getElementById('cross-logo').classList.add('drop-shadow-[0_0_8px_rgba(212,175,55,1)]');
+            }
+        }
+
+        // Move to next question or end
+        function nextQuestion() {
+            playSound('click');
+            gameState.currentQuestionIdx++;
+
+            if (gameState.currentQuestionIdx < QUESTIONS.length) {
+                loadQuestion();
+            } else {
+                finishGame(true);
+            }
+        }
+
+        // End Game logic
+        function finishGame(completedSuccessfully) {
+            playSound('victory');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // Render details
+            document.getElementById('result-correct').innerText = `${gameState.answeredCorrectly} / 10`;
+            document.getElementById('result-points').innerText = gameState.score;
+            document.getElementById('result-streak').innerText = gameState.maxStreak;
+            
+            const percentageRestored = (gameState.answeredCorrectly / 10) * 100;
+            document.getElementById('result-generations').innerText = `${percentageRestored}%`;
+
+            const diagnosisElement = document.getElementById('result-diagnosis');
+            
+            if (completedSuccessfully && gameState.answeredCorrectly >= 8) {
+                document.getElementById('result-victory-header').classList.remove('hidden');
+                document.getElementById('result-defeat-header').classList.add('hidden');
+                diagnosisElement.innerHTML = `
+                    Querido(a) <strong class="text-oro-400">${gameState.playerName}</strong>, has demostrado un discernimiento teológico y espiritual excepcional. 
+                    Comprendes profundamente el libro del P. Yozefu Ssemakula. Has identificado que la falta de perdón bloquea la gracia, 
+                    que las prácticas ajenas (como el yoga) constituyen ataduras espirituales íntegras, y que las ataduras familiares actúan camuflándose bajo la "normalidad" del sistema familiar. 
+                    ¡Tu linaje espiritual cuenta con un centinela de la fe que sabe cómo combatirlo en la Cruz de Cristo!
+                `;
+            } else if (gameState.lives <= 0) {
+                document.getElementById('result-victory-header').classList.add('hidden');
+                document.getElementById('result-defeat-header').classList.remove('hidden');
+                diagnosisElement.innerHTML = `
+                    Estimado(a) <strong class="text-oro-400">${gameState.playerName}</strong>, el quiz de alta dificultad ha drenado tus vidas espirituales. 
+                    El libro del P. Yozefu enseña que el enemigo es astuto y esconde sus ataduras bajo la normalidad familiar o explicaciones meramente humanas. 
+                    Te invitamos a repasar los conceptos fundamentales del perdón (Cap. 5), ataduras sexuales (Cap. 6) y espiritualidades alternativas (Cap. 7) para volver a blindar tu discernimiento espiritual. 
+                    ¡Ánimo, la sanación es un proceso continuo!
+                `;
+            } else {
+                document.getElementById('result-victory-header').classList.remove('hidden');
+                document.getElementById('result-defeat-header').classList.add('hidden');
+                diagnosisElement.innerHTML = `
+                    Querido(a) <strong class="text-oro-400">${gameState.playerName}</strong>, has completado el discernimiento pero aún quedan áreas de tu árbol genealógico que requieren clarificación espiritual (Puntaje: ${gameState.answeredCorrectly}/10). 
+                    Recuerda que si un problema se repite dos veces en el linaje, ya es indicador de una atadura que requiere oración y restauración de acuerdos. 
+                    Te recomendamos repasar los capítulos de Sanación para sanar al 100% tu árbol genealógico interactivo.
+                `;
+            }
+        }
+
+        // Restart
+        function restartQuiz() {
+            playSound('click');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('header-stats').classList.add('hidden');
+            document.getElementById('player-name').value = '';
+        }
+
+        // Simple Certificate printing mimicking high class diplomatic layout
+        function printCertificate() {
+            playSound('click');
+            const percent = (gameState.answeredCorrectly / 10) * 100;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Reporte de Sanación Familiar</title>
+                    <style>
+                        body {
+                            background-color: #faf9f6;
+                            color: #0d3222;
+                            font-family: 'Georgia', serif;
+                            padding: 40px;
+                            text-align: center;
+                            border: 15px double #14412e;
+                        }
+                        .container {
+                            max-width: 600px;
+                            margin: 0 auto;
+                        }
+                        h1 { color: #0d3222; font-size: 28px; font-weight: bold; margin-bottom: 5px; }
+                        h2 { color: #b89428; font-size: 18px; letter-spacing: 2px; margin-top: 0; }
+                        .line { border-bottom: 2px solid #b89428; width: 80px; margin: 20px auto; }
+                        p { font-size: 14px; line-height: 1.6; }
+                        .stats {
+                            background-color: #f0f6f3;
+                            border: 1px solid #dae9e1;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin: 25px 0;
+                            font-family: 'Arial', sans-serif;
+                            font-size: 13px;
+                            text-align: left;
+                        }
+                        .stamp {
+                            color: #b89428;
+                            font-weight: bold;
+                            font-size: 12px;
+                            letter-spacing: 3px;
+                            margin-top: 50px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <h1>MINISTERIO DE RECONCILIACIÓN GENEALÓGICA</h1>
+                        <h2>LA SANACIÓN DE FAMILIAS</h2>
+                        <div class="line"></div>
+                        <p>Por la presente constancia se certifica el discernimiento del peregrino:</p>
+                        <h3 style="font-size: 22px; color: #14412e; margin: 15px 0;">${gameState.playerName}</h3>
+                        <p>Quien ha interactuado de manera activa con el material teológico y formativo de los capítulos 5 al 8 de la obra del <strong>Padre Yozefu Ssemakula</strong>, logrando desarticular y comprender las bases espirituales de las ataduras intergeneracionales.</p>
+                        
+                        <div class="stats">
+                            <strong>REPORTE ESPIRITUAL OBTENIDO:</strong><br>
+                            - Aciertos Teológicos: ${gameState.answeredCorrectly} de 10 posibles.<br>
+                            - Puntuación de Sabiduría: ${gameState.score} puntos.<br>
+                            - Racha de Fe Máxima: ${gameState.maxStreak} respuestas consecutivas.<br>
+                            - Porcentaje del Árbol Familiar Sanado: ${percent}% de Generaciones.<br>
+                        </div>
+
+                        <p style="font-style: italic; font-size: 12px; color: #555;">
+                            "Pues mi yugo es suave y mi carga es liviana." — Mateo 11:30
+                        </p>
+                        <div class="stamp">ORDENADOS PARA LA LIBERTAD</div>
+                    </div>
+                    <script>
+                        window.print();
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+    </script>
+</body>
+</html>
